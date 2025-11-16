@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>WebLLM Chatbot</title>
+  <script type="module">
+    import { CreateWebLLMTransformersChat } from "https://esm.run/webllm";
+
+    let chat;
+
+    async function initLLM() {
+      // load a small fast model in the browser
+      chat = await CreateWebLLMTransformersChat({
+        model: "onnx-community/Qwen2.5-0.5B-Instruct-q4f16_1-MLC",
+      });
+
+      document.getElementById("status").innerText = "model loaded ✔";
+    }
+
+    async function sendMessage() {
+      const userMsg = document.getElementById("input").value;
+      const outputBox = document.getElementById("output");
+
+      outputBox.value += "You: " + userMsg + "\n";
+
+      // model inference
+      const reply = await chat.chat(userMsg);
+
+      outputBox.value += "AI: " + reply + "\n\n";
+      document.getElementById("input").value = "";
+    }
+
+    initLLM();
+  </script>
+</head>
+
+<body style="font-family:sans-serif; padding:20px;">
+  <h1>My Browser AI</h1>
+  <p id="status">loading model…</p>
+
+  <textarea id="output" rows="15" cols="60"></textarea><br><br>
+
+  <input id="input" type="text" style="width:300px;">
+  <button onclick="sendMessage()">Send</button>
+</body>
+</html>
